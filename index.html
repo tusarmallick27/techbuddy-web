@@ -75,6 +75,7 @@
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --sp: 0;
       --sv: 0;
+      --sv-abs: 0;
     }
 
     :root[data-theme="light"] {
@@ -251,6 +252,28 @@
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--header-line);
+      transition: padding 260ms var(--ease-out), box-shadow 260ms var(--ease-out), border-color 260ms var(--ease-out);
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), #FF9A62 65%, rgba(255, 154, 98, 0.35));
+      transform-origin: left center;
+      transform: scaleX(var(--sp));
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    html[data-scrolled="1"] header {
+      padding: 9px 24px;
+      border-bottom-color: rgba(255, 84, 22, 0.22);
+      box-shadow: 0 18px 38px -22px rgba(0, 0, 0, 0.55);
+    }
+    :root[data-theme="light"][data-scrolled="1"] header {
+      box-shadow: 0 14px 32px -20px rgba(45, 18, 6, 0.18);
     }
 
     .nav-shell {
@@ -434,29 +457,110 @@
       position: relative;
     }
 
+    /* ---------- Ambient Master Scroll Aura, Interactive Rail & Back-to-Top ---------- */
+    .scroll-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .aura-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(68px);
+      will-change: transform;
+    }
+    .aura-1 {
+      top: -12%;
+      right: -8%;
+      width: min(560px, 60vw);
+      height: min(560px, 60vw);
+      background: radial-gradient(circle, rgba(255, 84, 22, 0.2) 0%, rgba(168, 48, 12, 0.08) 52%, transparent 74%);
+      transform: translate3d(calc(var(--sp) * -14vw), calc(var(--sp) * 42vh), 0) scale(calc(1 + var(--sv-abs) * 0.16));
+    }
+    .aura-2 {
+      bottom: -16%;
+      left: -10%;
+      width: min(500px, 54vw);
+      height: min(500px, 54vw);
+      background: radial-gradient(circle, rgba(255, 132, 66, 0.14) 0%, rgba(130, 38, 10, 0.06) 54%, transparent 74%);
+      transform: translate3d(calc(var(--sp) * 18vw), calc(var(--sp) * -36vh), 0) scale(calc(1 - var(--sp) * 0.1 + var(--sv-abs) * 0.12));
+    }
+    :root[data-theme="light"] .aura-1 {
+      background: radial-gradient(circle, rgba(255, 110, 46, 0.15) 0%, rgba(255, 175, 125, 0.08) 52%, transparent 74%);
+    }
+    :root[data-theme="light"] .aura-2 {
+      background: radial-gradient(circle, rgba(255, 150, 92, 0.12) 0%, transparent 72%);
+    }
+    :root[data-hc="1"] .scroll-aura { display: none; }
+
     .scroll-rail {
       position: fixed;
       right: 18px;
       top: 50%;
       transform: translateY(-50%);
-      height: 180px;
+      height: 196px;
+      width: 14px;
+      display: flex;
+      justify-content: center;
+      z-index: 35;
+      cursor: pointer;
+    }
+    .scroll-rail::before {
+      content: "";
       width: 2px;
+      height: 100%;
       background: var(--rail-bg);
       border-radius: 99px;
-      z-index: 30;
-      pointer-events: none;
     }
     .scroll-orb {
       position: absolute;
-      left: -3px;
+      left: 50%;
       top: 0;
       width: 8px;
-      height: 24px;
+      height: 26px;
       border-radius: 99px;
-      background: var(--accent);
-      box-shadow: 0 0 14px rgba(255, 84, 22, 0.8);
-      transform: translate3d(0, calc(var(--sp) * 156px), 0);
+      background: linear-gradient(180deg, #FF9A62, var(--accent));
+      box-shadow: 0 0 16px rgba(255, 84, 22, 0.85);
+      transform: translate3d(-50%, calc(var(--sp) * 170px), 0) scaleY(calc(1 + var(--sv-abs) * 1.45));
       will-change: transform;
+      pointer-events: none;
+    }
+
+    #back-top {
+      position: fixed;
+      right: 20px;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      z-index: 45;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-solid);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(0, 18px, 0) scale(0.84);
+      transition: opacity 240ms var(--ease-out), transform 260ms var(--ease-out), border-color 180ms ease, background 180ms ease, color 180ms ease;
+    }
+    #back-top[data-visible="1"] {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    #back-top:hover {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #FFFFFF;
+      transform: translate3d(0, -3px, 0) scale(1.06);
+    }
+    :root[data-theme="light"] #back-top {
+      box-shadow: 0 14px 28px -12px rgba(45, 18, 6, 0.24);
     }
 
     /* ---------- Hero Section (Matches Reference Screenshot) ---------- */
@@ -481,6 +585,8 @@
       -webkit-backdrop-filter: blur(20px);
       box-shadow: var(--hero-copy-shadow);
       overflow: hidden;
+      transform: translate3d(0, calc(var(--sp) * -18px), 0);
+      will-change: transform;
     }
 
     .hero-copy::after {
@@ -685,45 +791,79 @@
     .ot-1 {
       top: 12%; left: 12%;
       background: linear-gradient(135deg, #FF5416, #C93300);
-      transform: translate3d(calc(var(--sp) * -32px), calc(var(--sp) * -28px), 0) rotate(calc(-14deg + var(--sp) * 28deg));
+      transform: translate3d(calc(var(--sp) * -36px), calc(var(--sp) * -32px + var(--sv) * 14px), 0) rotate(calc(-14deg + var(--sp) * 32deg + var(--sv) * 6deg));
     }
     .ot-2 {
       top: 46%; left: -2%;
       background: linear-gradient(135deg, #2563EB, #1D4ED8);
-      transform: translate3d(calc(var(--sp) * -42px), calc(var(--sp) * 14px), 0) rotate(calc(12deg - var(--sp) * 24deg));
+      transform: translate3d(calc(var(--sp) * -46px), calc(var(--sp) * 16px - var(--sv) * 12px), 0) rotate(calc(12deg - var(--sp) * 28deg - var(--sv) * 6deg));
     }
     .ot-3 {
       bottom: 11%; left: 10%;
       background: linear-gradient(135deg, #10B981, #047857);
-      transform: translate3d(calc(var(--sp) * -24px), calc(var(--sp) * 34px), 0) rotate(calc(-10deg + var(--sp) * 20deg));
+      transform: translate3d(calc(var(--sp) * -28px), calc(var(--sp) * 38px + var(--sv) * 12px), 0) rotate(calc(-10deg + var(--sp) * 24deg + var(--sv) * 5deg));
     }
     .ot-4 {
       top: 16%; right: 4%;
       background: linear-gradient(135deg, #261812, #120B08);
       border-color: rgba(255, 195, 160, 0.25);
-      transform: translate3d(calc(var(--sp) * 34px), calc(var(--sp) * -24px), 0) rotate(calc(14deg - var(--sp) * 26deg));
+      transform: translate3d(calc(var(--sp) * 38px), calc(var(--sp) * -28px - var(--sv) * 14px), 0) rotate(calc(14deg - var(--sp) * 30deg - var(--sv) * 6deg));
     }
 
-    /* ---------- Unique Scroll Reveal Choreography: 3D Kinetic Perspective Unfurl ---------- */
+    /* ---------- Master Scroll Choreography: Orbital Horizon & Kinetic Depth ---------- */
     .reveal {
-      opacity: 0.98;
-      transform: perspective(1100px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+      transform: perspective(1200px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale(1);
       transition:
-        transform 720ms var(--ease-out),
-        opacity 620ms var(--ease-out),
-        filter 620ms var(--ease-out);
-      transition-delay: calc(var(--i, 0) * 55ms);
+        transform 780ms var(--ease-out),
+        opacity 640ms var(--ease-out),
+        filter 640ms var(--ease-out);
+      transition-delay: calc(var(--i, 0) * 52ms);
       will-change: transform, opacity;
     }
     .reveal.pre-enter {
-      opacity: 0.18;
-      transform: perspective(1100px) rotateX(9deg) translate3d(0, 38px, -16px) scale(0.965);
-      filter: blur(3px);
+      opacity: 0.08;
+      transform: perspective(1200px) rotateX(10deg) translate3d(0, 44px, -24px) scale(0.95);
+      filter: blur(4px);
+    }
+    .reveal.pre-enter.reveal-left {
+      transform: perspective(1200px) rotateY(10deg) translate3d(-44px, 24px, -16px) scale(0.955);
+    }
+    .reveal.pre-enter.reveal-right {
+      transform: perspective(1200px) rotateY(-10deg) translate3d(44px, 24px, -16px) scale(0.955);
+    }
+    .reveal.pre-enter.reveal-scale {
+      transform: perspective(1200px) rotateX(6deg) translate3d(0, 32px, -32px) scale(0.91);
     }
     .reveal.in-view {
       opacity: 1;
-      transform: perspective(1100px) rotateX(0deg) translate3d(0, 0, 0) scale(1);
+      transform: perspective(1200px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0) scale(1);
       filter: blur(0px);
+    }
+
+    /* One-shot Ember Rim-Light Sheen on Card Scroll Entry */
+    .card.reveal:not(.hero-copy)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 22%, rgba(255, 130, 68, 0.16) 48%, rgba(255, 224, 204, 0.12) 52%, transparent 76%);
+      transform: translateX(-125%);
+      pointer-events: none;
+    }
+    .card.reveal.in-view:not(.hero-copy)::after {
+      animation: ember-sweep 950ms var(--ease-out) calc(var(--i, 0) * 52ms + 120ms) 1;
+    }
+    @keyframes ember-sweep {
+      0% { transform: translateX(-125%); }
+      100% { transform: translateX(130%); }
+    }
+    :root[data-hc="1"] .card.reveal::after { display: none; }
+
+    /* Velocity-Reactive Kinetic Micro-Tilt on Grids while scrolling */
+    .bento-grid, .grid, .two {
+      transform: skewY(calc(var(--sv) * 0.9deg));
+      transform-origin: center center;
+      will-change: transform;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -731,12 +871,13 @@
         animation: none !important;
         transition: none !important;
       }
+      .scroll-aura, header::after { display: none !important; }
       .reveal.pre-enter {
-        opacity: 1;
-        transform: none;
-        filter: none;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
       }
-      .hero-character-frame, .orb-tile, .orbit-ring, .scroll-orb {
+      .hero-copy, .hero-character-frame, .orb-tile, .orbit-ring, .scroll-orb, .bento-grid, .grid, .two, .site-footer .tb-mark {
         transform: none !important;
       }
     }
@@ -849,6 +990,13 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      opacity: 0.56;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+    }
+    .step-node[data-lit="1"] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
     }
     .step-index {
       width: 38px;
@@ -863,6 +1011,13 @@
       font-weight: 600;
       font-size: 0.88rem;
       margin-bottom: 6px;
+      transition: background 360ms var(--ease-out), color 360ms var(--ease-out), box-shadow 360ms var(--ease-out), transform 360ms var(--ease-out);
+    }
+    .step-node[data-lit="1"] .step-index {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 0 22px rgba(255, 84, 22, 0.65);
+      transform: scale(1.08);
     }
 
     /* ---------- Utility Strip & Footer ---------- */
@@ -903,6 +1058,12 @@
       flex-wrap: wrap;
       color: var(--mute);
       font-size: 0.88rem;
+      position: relative;
+      z-index: 1;
+    }
+    .site-footer .tb-mark {
+      transform: rotate(calc(var(--sp) * 180deg));
+      will-change: transform;
     }
 
     /* ---------- Directory, Booking, Dashboards, Auth ---------- */
@@ -1121,7 +1282,14 @@
   </style>
 </head>
 <body>
-  <div class="scroll-rail" aria-hidden="true"><div class="scroll-orb"></div></div>
+  <div class="scroll-aura" aria-hidden="true">
+    <div class="aura-orb aura-1"></div>
+    <div class="aura-orb aura-2"></div>
+  </div>
+  <div class="scroll-rail" id="scroll-rail" title="Jump along page" aria-hidden="true"><div class="scroll-orb"></div></div>
+  <button id="back-top" type="button" data-visible="0" aria-label="Back to top" title="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
 
   <header>
     <nav class="nav-shell" aria-label="Main navigation">
@@ -1978,25 +2146,56 @@
       });
     }, 1000);
 
-    /* ---------- Unique Scroll Choreography & Motion Engine ---------- */
+    /* ---------- Master Scroll Choreography & Kinetic Depth Engine ---------- */
     let revealObserver = null;
+    const REVEAL_VARIANTS = ['reveal-up', 'reveal-left', 'reveal-scale', 'reveal-right'];
+
     function setupScrollChoreography() {
       if (revealObserver) revealObserver.disconnect();
+
+      // Instrument site-wide elements across every page/route dynamically
+      const targets = document.querySelectorAll(
+        '#app .utility-bar, #app .notice-bar, #app .filters, #app h2, #app .card, #app .journey-section, #app .vid, #app .two > div, .site-footer'
+      );
+      targets.forEach((el, idx) => {
+        if (el.closest('.hero-copy')) return;
+        if (!el.classList.contains('reveal')) el.classList.add('reveal');
+        if (!el.style.getPropertyValue('--i')) {
+          el.style.setProperty('--i', String(idx % 5));
+        }
+        if (
+          !el.classList.contains('reveal-left') &&
+          !el.classList.contains('reveal-right') &&
+          !el.classList.contains('reveal-scale') &&
+          !el.classList.contains('reveal-up')
+        ) {
+          el.classList.add(REVEAL_VARIANTS[idx % REVEAL_VARIANTS.length]);
+        }
+      });
+
       const els = document.querySelectorAll('.reveal');
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced || !('IntersectionObserver' in window)) {
-        els.forEach(el => el.classList.add('in-view'));
+        els.forEach(el => {
+          el.classList.remove('pre-enter');
+          el.classList.add('in-view');
+        });
+        document.querySelectorAll('#journey-track .step-node').forEach(n => { n.dataset.lit = '1'; });
         return;
       }
+
       const vh = window.innerHeight || 900;
       els.forEach(el => {
+        if (el.classList.contains('in-view')) return;
         const rect = el.getBoundingClientRect();
         if (rect.top > vh * 0.92) {
           el.classList.add('pre-enter');
         } else {
+          el.classList.remove('pre-enter');
           el.classList.add('in-view');
         }
       });
+
       revealObserver = new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (entry.isIntersecting) {
@@ -2005,16 +2204,34 @@
             revealObserver.unobserve(entry.target);
           }
         });
-      }, { rootMargin: '80px 0px -40px 0px', threshold: 0.05 });
+      }, { rootMargin: '90px 0px -30px 0px', threshold: 0.04 });
+
       els.forEach(el => {
         if (el.classList.contains('pre-enter')) revealObserver.observe(el);
       });
     }
 
-    let targetSP = 0, currentSP = 0, rafRunning = false;
+    let targetSP = 0, currentSP = 0, prevScrollY = window.scrollY || 0, targetSV = 0, currentSV = 0, rafRunning = false;
     function updateScrollMotion() {
+      const y = window.scrollY || 0;
+      const dy = y - prevScrollY;
+      prevScrollY = y;
+
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      targetSP = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      targetSP = Math.min(1, Math.max(0, y / maxScroll));
+
+      // Instant velocity impulse clamped to [-1, 1]
+      const impulse = Math.max(-1, Math.min(1, dy / 42));
+      targetSV = Math.max(-1, Math.min(1, targetSV * 0.45 + impulse));
+
+      document.documentElement.dataset.scrolled = y > 24 ? '1' : '0';
+      if (Math.abs(dy) > 1) {
+        document.documentElement.dataset.sdir = dy > 0 ? 'down' : 'up';
+      }
+
+      const backTop = $('#back-top');
+      if (backTop) backTop.dataset.visible = y > 280 ? '1' : '0';
+
       if (!rafRunning) {
         rafRunning = true;
         requestAnimationFrame(tickScroll);
@@ -2023,9 +2240,16 @@
 
     function tickScroll() {
       currentSP += (targetSP - currentSP) * 0.14;
-      document.documentElement.style.setProperty('--sp', currentSP.toFixed(4));
+      currentSV += (targetSV - currentSV) * 0.22;
+      targetSV *= 0.82;
+      if (Math.abs(targetSV) < 0.002) targetSV = 0;
 
-      // Draw SVG trajectory path on scroll
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--sp', currentSP.toFixed(4));
+      rootStyle.setProperty('--sv', currentSV.toFixed(4));
+      rootStyle.setProperty('--sv-abs', Math.min(1, Math.abs(currentSV)).toFixed(4));
+
+      // Draw SVG trajectory path & sequentially illuminate 3-Step Journey nodes on scroll
       const path = $('#journey-path');
       const section = $('#journey-track');
       if (path && section) {
@@ -2036,19 +2260,45 @@
         }
         const rect = section.getBoundingClientRect();
         const vh = window.innerHeight || 900;
-        const progress = Math.min(1, Math.max(0.08, (vh - rect.top) / (vh + rect.height * 0.6)));
+        const progress = Math.min(1, Math.max(0.08, (vh - rect.top) / (vh + rect.height * 0.55)));
         path.style.strokeDashoffset = (len * (1 - progress)).toFixed(1);
+
+        const nodes = section.querySelectorAll('.step-node');
+        const thresholds = [0.18, 0.48, 0.78];
+        nodes.forEach((node, i) => {
+          node.dataset.lit = progress >= (thresholds[i] || 0.2) ? '1' : '0';
+        });
       }
 
-      if (Math.abs(targetSP - currentSP) > 0.0008) {
+      if (Math.abs(targetSP - currentSP) > 0.0005 || Math.abs(currentSV) > 0.002 || Math.abs(targetSV) > 0.002) {
         requestAnimationFrame(tickScroll);
       } else {
+        currentSV = 0;
+        rootStyle.setProperty('--sv', '0');
+        rootStyle.setProperty('--sv-abs', '0');
         rafRunning = false;
       }
     }
 
     window.addEventListener('scroll', updateScrollMotion, { passive: true });
     window.addEventListener('resize', updateScrollMotion, { passive: true });
+
+    const scrollRail = $('#scroll-rail');
+    if (scrollRail) {
+      scrollRail.addEventListener('click', e => {
+        const rect = scrollRail.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: Math.round(ratio * maxScroll), behavior: 'smooth' });
+      });
+    }
+
+    const backTopBtn = $('#back-top');
+    if (backTopBtn) {
+      backTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
 
     document.addEventListener('pointermove', e => {
       const card = e.target.closest('.card');
